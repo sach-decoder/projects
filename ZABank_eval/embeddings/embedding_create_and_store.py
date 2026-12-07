@@ -31,24 +31,29 @@ class Embedding:
         return self.embed_array, self.texts
 
 class VectorDB:
-    def __init__(self):
-        self.client = chromadb.PersistentClient(path="C:\Users\sachi\AppData\Roaming\Python\Python313\site-packages")
+    def __init__(self, path):
+        self.client = chromadb.PersistentClient(path=path)
         self.collection = self.client.get_or_create_collection(name="banking_documents")
 
     def store_in_db(self, texts, embedding_array, doc_number):
         i = 0
-        self.collection.add(
-            ids=[f'id{doc_number}_chunk{i}' for i in range(i, len(texts))],
-            embeddings=embedding_array,
-            documents=texts
-        )
+        try:
+            self.collection.add(
+                ids=[f'id{doc_number}_chunk{i}' for i in range(i, len(texts))],
+                embeddings=embedding_array,
+                documents=texts
+            )
+            print(self.collection.peek())
+
+        except Exception as e:
+            print(f'There was a error adding to the database: {e}')
 
 # Code of banking practice embeddings and vector db storage
 document1_initialize = Embedding("C:/Users/sachi/OneDrive/Desktop/ZABank_eval/documents/code_of_banking_practice.pdf")
 document1_texts = document1_initialize.split_into_chunks()
 document1_embed_array, document1_texts = document1_initialize.create_embeddings()
 
-#  corporation for deposit insurance embeddings and vector db storage
+# corporation for deposit insurance embeddings and vector db storage
 document2_initialize = Embedding("C:/Users/sachi/OneDrive/Desktop/ZABank_eval/documents/CODI.pdf")
 document2_texts = document2_initialize.split_into_chunks()
 document2_embed_array, document2_texts = document2_initialize.create_embeddings()
@@ -73,7 +78,7 @@ document6_initialize = Embedding("C:/Users/sachi/OneDrive/Desktop/ZABank_eval/do
 document6_texts = document6_initialize.split_into_chunks()
 document6_embed_array, document6_texts = document6_initialize.create_embeddings()
 
-vectordb_doc1 = VectorDB()
+vectordb_doc1 = VectorDB("C:/Users/sachi/Downloads/git/ZABank_eval/chromadb")
 doc1_store_in_db = vectordb_doc1.store_in_db(document1_texts, document1_embed_array, 1)
 vectordb_doc2 = VectorDB()
 doc2_store_in_db = vectordb_doc2.store_in_db(document2_texts, document2_embed_array, 2)
