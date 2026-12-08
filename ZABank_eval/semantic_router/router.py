@@ -69,8 +69,10 @@ X = [
 ]
 
 y = ['banking_queries'] * 6 + [banking_actions] * 6 + ['None'] * 6
-router.fit(x=X, y=y)
+router.fit(X=X, y=y)
+
+print(router("Can you explain how CODI protects my money?"))
 
 # if the query does not surpass the threshold, the query will be routed to the chatbot
 # the chatbot will be our defualt
-router.confidence_threshold = 0.4
+# router.confidence_threshold = 0.4
