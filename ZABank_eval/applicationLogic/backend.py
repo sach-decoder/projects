@@ -1,11 +1,64 @@
-import ollama
+import sys
+from pathlib import Path
+import sqlite3
 
-def chatbot(model_content, user_prompt):
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
+import ollama
+from embeddings.embedding_create_and_store import Embedding
+from embeddings.embedding_create_and_store import VectorDB
+
+def embedding_and_retrieval(user_prompt):
+    vector_intiliaze = VectorDB()
+    embedding = Embedding()
+    prompt_embedding = embedding.create_embeddings(user_prompt)
+
+    results = vector_intiliaze.query(
+        query_embeddings=[prompt_embedding],
+        n_results=3
+    )
+
+    return results
+
+def chatbot(model_content, vector_retrieval, user_prompt):
     stream = ollama.chat(
         model="gemma3:12b-it-qat",
         messages=[
-            {"role": "system", "content": "You are a concise coding assistant."},
-            {"role": "user", "content": "Write a Python function to reverse a string."}
+            {"role": "system", "content": "You are a concise knowledgeable banking agent who follows standard south african banking practice"},
+            {"role": "user", "content": [vector_retrieval, user_prompt]}
         ],
         stream=True,
     )
+    return stream
+
+def extract_user_info(customer_id):
+    DATABASE_LOCA = "C:\Users\sachi\Downloads\git\ZABank_eval\user_bank_db"
+    with sqlite3.connect(DATABASE_LOCA) as conn:
+        cursor = conn.cursor()
+        customer_info_query = cursor.excecute(
+        """
+        SELECT first_name, last_name, customer_id, pref_language FROM customer_information
+            WHERE customer_id = 's%'; 
+        """, (customer_id))
+
+        customer_info = cursor.fetchone() 
+    with sqlite3.connect(DATABASE_LOCA) as conn:
+        account_info_query = cursor.excecute(
+            """
+            SELECT customer_id, current_balance, prev_balance, curreny FROM account_information
+                WHERE customer_id = 's%'; 
+            """, (customer_id))
+        
+        account_info = cursor.fetchone() 
+
+
+prompt = "What is the standard procedure to file for fraud on my account"
+
+prompt_embed = Embeddings()
+prompt_embed.split_into_chunks()
+prompt_embed = prompt_embed.create_embeddings()
+
+output = chatbot(prompt_embed)
+print(print(output.message.content, end='', flush=True))
+
