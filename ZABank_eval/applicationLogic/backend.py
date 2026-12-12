@@ -1,18 +1,20 @@
 import sys
 from pathlib import Path
 import sqlite3
+import ollama
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
-
-import ollama
-from embeddings.embedding_create_and_store import Embedding
+# from embeddings.embedding_create_and_store import Embedding
 from embeddings.embedding_create_and_store import VectorDB
 
 def embedding_and_retrieval(user_prompt):
-    vector_intiliaze = VectorDB()
-    embedding = Embedding()
-    prompt_embedding = embedding.create_embeddings(user_prompt)
+    vector_intiliaze = VectorDB("C:/Users/sachi/Downloads/git/ZABank_eval/chromadb")
+
+    prompt_embedding = ollama.embed(
+    model="mxbai-embed-large",
+    input=user_prompt,
+    )
 
     results = vector_intiliaze.query(
         query_embeddings=[prompt_embedding],
@@ -21,7 +23,7 @@ def embedding_and_retrieval(user_prompt):
 
     return results
 
-def chatbot(model_content, vector_retrieval, user_prompt):
+def chatbot(vector_retrieval, user_prompt):
     stream = ollama.chat(
         model="gemma3:12b-it-qat",
         messages=[
@@ -54,11 +56,8 @@ def extract_user_info(customer_id):
 
 
 prompt = "What is the standard procedure to file for fraud on my account"
+model_instruct = "You are a bank consultant wh will concisly answer a customers question, you will include there reference to your each answer"
+vec_retrieval = embedding_and_retrieval(prompt)
 
-prompt_embed = Embeddings()
-prompt_embed.split_into_chunks()
-prompt_embed = prompt_embed.create_embeddings()
-
-output = chatbot(prompt_embed)
-print(print(output.message.content, end='', flush=True))
-
+output = chatbot(vec_retrieval, prompt)
+print(output)
