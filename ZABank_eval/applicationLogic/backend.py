@@ -23,7 +23,7 @@ def embedding_and_retrieval(user_prompt):
 
     return results
 
-def chatbot(user_prompt):
+def chatbot(user_prompt: str):
     stream = ollama.chat(
         model="gemma3:4b",
         messages=[
@@ -34,34 +34,48 @@ def chatbot(user_prompt):
     )
     return stream
 
-# def extract_user_info(customer_id):
-#     DATABASE_LOCA = "C:/Users/sachi/Downloads/git/ZABank_eval/user_bank_db"
-#     with sqlite3.connect(DATABASE_LOCA) as conn:
-#         cursor = conn.cursor()
-#         customer_info_query = cursor.excecute(
-#         """
-#         SELECT first_name, last_name, customer_id, pref_language FROM customer_information
-#             WHERE customer_id = 's%'; 
-#         """, (customer_id))
+DATABASE_LOCA = "C:/Users/sachi/Downloads/git/ZABank_eval/user_bank_db/user_info_db.db"
+def extract_user_info(customer_id: int):
+    with sqlite3.connect(DATABASE_LOCA) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT first_name, last_name, customer_id, pref_language 
+            FROM customer_information 
+            WHERE customer_id = ?;
+            """, 
+            (customer_id,)
+        )
+        customer_info = cursor.fetchone()
 
-#         customer_info = cursor.fetchone() 
-#     with sqlite3.connect(DATABASE_LOCA) as conn:
-#         account_info_query = cursor.excecute(
-#             """
-#             SELECT customer_id, current_balance, prev_balance, curreny FROM account_information
-#                 WHERE customer_id = 's%'; 
-#             """, (customer_id))
+    with sqlite3.connect(DATABASE_LOCA) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT customer_id, current_balance, prev_balance, currency FROM account_information
+                WHERE customer_id = ?; 
+            """, (customer_id, )
+            )
         
-#         account_info = cursor.fetchone() 
+        account_info = cursor.fetchone() 
+
+    return customer_info, account_info
 
 
-prompt = "What is the standard procedure to file for fraud on my account"
-model_instruct = "You are a bank consultant wh will concisly answer a customers question, you will include there reference to your each answer"
+prompt = "Calculate my current balance - my previous balance. "
+
+model_instruct = """
+                 You are a short consise, brief and friendly bank Question asnwer consultant.
+                 You will recieve Context - this will involve banking documentation. User_Bank_Data - first tuple will contain:
+                 firstname, lastname, custmomer_id and preffred language in that order. 
+                 second tuple will contain: customer_id, currrent balance, previous balance and currency in that order. 
+                 Finally you will recieve a user prompt, which may contain a question or instruction."""
+
 vec_retrieval = embedding_and_retrieval(prompt)
-
+user_data = extract_user_info(10)
 
 retrieved_text = "\n\n".join(vec_retrieval["documents"][0])
-user_content = f"Context:\n{retrieved_text}\n\nQuestion:\n{prompt}"
+user_content = f"Context:\n{retrieved_text}\n\n User_Bank_Data: \n {user_data}\n\nQuestion:\n{prompt}"
 output_parts = []
 for chunk in chatbot(user_content):
     content = chunk.message.content
