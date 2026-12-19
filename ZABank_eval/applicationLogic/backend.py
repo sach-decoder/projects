@@ -74,12 +74,13 @@ model_instruct = """
 vec_retrieval = embedding_and_retrieval(prompt)
 user_data = extract_user_info(10)
 
-retrieved_text = "\n\n".join(vec_retrieval["documents"][0])
-user_content = f"Context:\n{retrieved_text}\n\n User_Bank_Data: \n {user_data}\n\nQuestion:\n{prompt}"
-output_parts = []
-for chunk in chatbot(user_content):
-    content = chunk.message.content
-    output_parts.append(content)
-    print(content, end="", flush=True)
-print()
-output = "".join(output_parts)
+def result_generate(vec_retrieval, prompt):
+    retrieved_text = "\n\n".join(vec_retrieval["documents"][0])
+    user_content = f"Context:\n{retrieved_text}\n\n User_Bank_Data: \n {user_data}\n\nQuestion:\n{prompt}"
+    output_parts = []
+    for chunk in chatbot(user_content):
+        content = chunk.message.content
+        output_parts.append(content)
+        print(content, end="", flush=True)
+    print()
+    output = "".join(output_parts)
