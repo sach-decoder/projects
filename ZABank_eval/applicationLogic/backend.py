@@ -74,7 +74,7 @@ model_instruct = """
 vec_retrieval = embedding_and_retrieval(prompt)
 user_data = extract_user_info(10)
 
-def result_generate(vec_retrieval, prompt):
+def result_generate(vec_retrieval, prompt) -> str:
     retrieved_text = "\n\n".join(vec_retrieval["documents"][0])
     user_content = f"Context:\n{retrieved_text}\n\n User_Bank_Data: \n {user_data}\n\nQuestion:\n{prompt}"
     output_parts = []
@@ -84,3 +84,4 @@ def result_generate(vec_retrieval, prompt):
         print(content, end="", flush=True)
     print()
     output = "".join(output_parts)
+    return output
