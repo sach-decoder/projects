@@ -1,6 +1,7 @@
 import sys
 from pathlib import Path
 import sqlite3
+from typing import Any
 import ollama
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -74,9 +75,13 @@ model_instruct = """
 vec_retrieval = embedding_and_retrieval(prompt)
 user_data = extract_user_info(10)
 
-def result_generate(vec_retrieval, prompt) -> str:
-    retrieved_text = "\n\n".join(vec_retrieval["documents"][0])
-    user_content = f"Context:\n{retrieved_text}\n\n User_Bank_Data: \n {user_data}\n\nQuestion:\n{prompt}"
+def result_generate(vec_retrieval: dict[str, Any] | str, user_dbdata: str, prompt: str) -> str:
+    if isinstance(vec_retrieval, str):
+        retrieved_text = vec_retrieval
+    else:
+        documents = vec_retrieval.get("documents")
+        retrieved_text = "\n\n".join(documents[0]) if documents and documents[0] else ""
+    user_content = f"Context:\n{retrieved_text}\n\n User_Bank_Data: \n {user_dbdata}\n\nQuestion:\n{prompt}"
     output_parts = []
     for chunk in chatbot(user_content):
         content = chunk.message.content
