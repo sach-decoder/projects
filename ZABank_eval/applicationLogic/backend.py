@@ -86,7 +86,7 @@ def result_generate(vec_retrieval: dict[str, Any] | str, user_dbdata: str, promp
     for chunk in chatbot(user_content):
         content = chunk.message.content
         output_parts.append(content)
-        print(content, end="", flush=True)
-    print()
+        # print(content, end="", flush=True)
+    # print()
     output = "".join(output_parts)
-    return output
+    # return output
